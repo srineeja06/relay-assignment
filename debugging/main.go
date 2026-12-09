@@ -48,6 +48,8 @@ var openedBy = map[string]bool{}
 
 var seen = map[string]bool{}
 
+var mu sync.Mutex
+
 const (
 	batchSize  = 200
 	numWorkers = 8
@@ -152,6 +154,8 @@ func track(ev Event) {
 // apply updates the counters for a single event. The stats record always
 // exists at this point.
 func apply(ev Event) {
+	mu.Lock()
+	defer mu.Unlock()
 	cs := stats[ev.CampaignID]
 	switch ev.Type {
 	case "sent":
