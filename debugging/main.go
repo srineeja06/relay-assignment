@@ -46,6 +46,8 @@ var stats = map[string]*CampaignStats{}
 // track(), which runs on the main goroutine.
 var openedBy = map[string]bool{}
 
+var seen = map[string]bool{}
+
 const (
 	batchSize  = 200
 	numWorkers = 8
@@ -98,7 +100,7 @@ func main() {
 // ordered access, then fans the counter updates out to a worker pool. The
 // counters are plain ints, so the increments themselves are cheap.
 func processBatch(events []Event) {
-	seen := make(map[string]bool) // event IDs we have already processed
+	
 	unique := make([]Event, 0, len(events))
 	for _, ev := range events {
 		if seen[ev.EventID] {
