@@ -144,7 +144,7 @@ func track(ev Event) {
 			cs.UniqueOpens++
 		}
 	case "delivered":
-		day := ev.Timestamp.Local().Format("2006-01-02")
+		day := ev.Timestamp.UTC().Format("2006-01-02")
 		cs.DailyDelivered[day]++
 	}
 }
