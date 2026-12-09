@@ -138,8 +138,9 @@ func track(ev Event) {
 	cs := stats[ev.CampaignID]
 	switch ev.Type {
 	case "opened":
-		if !openedBy[ev.ContactID] {
-			openedBy[ev.ContactID] = true
+		key := ev.CampaignID + "|" + ev.ContactID
+		if !openedBy[key] {
+			openedBy[key] = true
 			cs.UniqueOpens++
 		}
 	case "delivered":
