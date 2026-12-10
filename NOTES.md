@@ -32,3 +32,32 @@ How live must the dashboard must be seconds or minutes?
 Receiving events (POST /events) without double counting. If a retry is counted twice, every number is wrong.
 Showing the numbers (GET stats). Marketers need the totals per campaign.
 Two requests at the same time. The same event arriving twice at once must still count once. I use a lock for this.
+## Part 4: Scale memo
+100 million events a day is a huge amount of data.
+### What breaks 
+My service keeps every event and every contacts in memory, so memory runsout first as it remembers forever.Every request waits for the same lock on one machine, so one crash can stop everything.
+### What should i change
+1. Store in real database instead of memory with `event_id` as unique key.
+2. Saving one event per database call is slow, so collect a group of events and write them in one call.
+3. Providers retry if we are slow so queue helps to reply fast.
+4. One machine can't handle everything.distributing each campaign's data among different servers.
+### Would you introduce a queue? What new problems does that create? 
+Yes. A queue makes the reply fast, but the dashboard can fall behind when events pile up in the queue.
+### Where can duplicates now appear?
+A queue can deliver a message more than once, so the final save must ignore repeats, and the unique event_id does that.
+### What would I monitor?
+I'd watch traffic, rejects and duplicates, queue lag, request speed.
+## Part 5: Angry marketer
+At 10.00 the dashboard showed opened 250,000 and delivered 970,000. At 10.30 it showed opened 248,000 and delivered 975,000. Delivered went up but opened went down.
+### Possiblities
+1. Providers filter out automatic opens and report them as not real ones.
+2. Unsubscribe or deletions by some people removed some contacts.
+3. Conflict was resolved. An event first counted as "opened" was later corrected to different type.
+4. Dashboard changed from total opens to unique opens.
+5. Different time zones were used by the numbers.
+### What I would do
+I would check the raw events i.e.,the individual records (250,000 separate opened events). I would count the opened events that had arrived by 10.00 and by 10.30.
+- If the raw events didn't drop but the dashboard dropped, then it is dashboard communication problem.
+- If the raw events also dropped, then some events removed or changed.
+**Is the delivered number rising actually suspicious?** No. Delivery arrive late so the count slowly move to sent. It would be suspicious only if delivered count is above sent.
+The suspicious number is opened going down, because a count that only adds events should never decrease.
