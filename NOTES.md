@@ -61,3 +61,15 @@ I would check the raw events i.e.,the individual records (250,000 separate opene
 - If the raw events also dropped, then some events removed or changed.
 **Is the delivered number rising actually suspicious?** No. Delivery arrive late so the count slowly move to sent. It would be suspicious only if delivered count is above sent.
 The suspicious number is opened going down, because a count that only adds events should never decrease.
+## What I completed
+- Part 1: notes on my understanding,assumptions,questions.
+- Part 2: the service
+- Part 3: found the bugs in debugging program and wrote BUGS.md
+- Part 4: the scale memo
+- Part 5: the angry marketer
+- README.md and AI_USAGE.md files
+**What I skipped**: Saving data to database. Events in memory may lost when the service restarts.I didn't understand the counter session so i skipped it.
+## If I had another day
+- Save events into database so the data is saved and not lost even when service restarts.
+- Learn Go more so I can explain service myself more clearly.
+- Try to suggest what to display in the dashboard.
